@@ -2,10 +2,19 @@ plugins {
     id 'com.android.library'
 }
 
+// Resolve against this module so host projects keep their own root license.
+def licenseAssets = layout.buildDirectory.dir('generated/updaterLicenses')
+def prepareLicenses = tasks.register('prepareUpdaterLicenses', Sync) {
+    from '../LICENSE', '../NOTICE'
+    into licenseAssets.map { it.dir('rc-updater') }
+}
+tasks.named('preBuild').configure { dependsOn prepareLicenses }
+
 android {
     namespace 'com.rc.updater'
     compileSdk 35
     defaultConfig { minSdk 23 }
+    sourceSets.main.assets.srcDir(licenseAssets)
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8

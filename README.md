@@ -4,6 +4,8 @@
 
 [下载 AAR](https://github.com/CandyTek/github-rc-updater-android/releases/download/v1.0.1/rc-updater-1.0.1.aar) · [安装示例 APK](https://github.com/CandyTek/github-rc-updater-android/releases/latest/download/rcupdater.apk) · [版本和校验文件](https://github.com/CandyTek/github-rc-updater-android/releases/latest)
 
+当前源码采用 [Apache License 2.0](LICENSE)。如需使用该许可的 AAR，请按下方步骤从源码构建。上面的 v1.0.1 附件对应[该标签的许可](https://github.com/CandyTek/github-rc-updater-android/blob/v1.0.1/LICENSE)。
+
 <img src="docs/sample.png" width="260" align="right" alt="RC 更新示例的检查按钮和三个默认关闭的开关">
 
 ## 运行示例
@@ -113,4 +115,6 @@ Updater.init(this, "owner/project", "myapp", "lite", BuildConfig.VERSION_NAME,
 
 ## 来源与许可
 
-本库由 [CandyReader](https://github.com/CandyTek/CandyReader/tree/8acc73c/updater) 的更新模块独立而来，沿用 [GPL-3.0](LICENSE)。开发约定和联调步骤见 [AGENTS.md](AGENTS.md)。
+本仓库的更新库、示例应用和发布工具采用 [Apache License 2.0](LICENSE)（`Apache-2.0`）。版权及来源见 [NOTICE](NOTICE)。从当前源码构建的 AAR 和示例 APK 在 `assets/rc-updater/` 下附带这两个文件。
+
+本库源自 [CandyReader 的更新模块](https://github.com/CandyTek/CandyReader/tree/8acc73c/updater)。历史版本的许可见各自标签。开发约定和联调步骤见 [AGENTS.md](AGENTS.md)。
