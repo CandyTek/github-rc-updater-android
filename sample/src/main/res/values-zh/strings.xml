@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">RC 更新示例</string>
+    <string name="sample_edition">通用版</string>
+    <string name="check">检查更新</string>
+    <string name="choose">切换版本</string>
+    <string name="releases">查看发布页</string>
+    <string name="options">更新设置</string>
+    <string name="automatic">启动时自动检查</string>
+    <string name="preview">包含预发布版本</string>
+    <string name="fallback">接口失败时使用 updates.json</string>
+    <string name="hint">仅提供通用版。下载和安装前均需确认。</string>
+    <string name="no_browser">未找到可打开发布页的浏览器。</string>
+</resources>

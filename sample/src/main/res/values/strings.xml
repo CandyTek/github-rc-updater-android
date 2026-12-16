@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">RC Updater</string>
+    <string name="sample_edition">Universal</string>
+    <string name="check">Check for updates</string>
+    <string name="choose">Switch edition</string>
+    <string name="releases">View releases</string>
+    <string name="options">Update settings</string>
+    <string name="automatic">Check on launch</string>
+    <string name="preview">Include pre-releases</string>
+    <string name="fallback">Use updates.json if the API fails</string>
+    <string name="hint">This sample has one edition. Downloads and installation each require confirmation.</string>
+    <string name="no_browser">No browser is available to open the release page.</string>
+</resources>
