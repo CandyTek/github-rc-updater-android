@@ -1,16 +1,18 @@
+**English** | [简体中文](./README_zh.md)
+
 # RC Updater for Android
 
-从 GitHub Releases 为 Android 应用检查更新、选择 APK、断点续传并交给系统安装。使用 Java 和 Android 原生控件，最低支持 Android 6.0（API 23），没有第三方运行时依赖。
+RC Updater checks GitHub Releases for updates, selects a compatible APK, supports resumable downloads, and hands installation over to Android. It uses Java and native Android views, runs on Android 6.0 (API 23) and later, and has no third-party runtime dependencies.
 
-[下载 AAR](https://github.com/CandyTek/github-rc-updater-android/releases/download/v1.0.1/rc-updater-1.0.1.aar) · [安装示例 APK](https://github.com/CandyTek/github-rc-updater-android/releases/latest/download/rcupdater.apk) · [版本和校验文件](https://github.com/CandyTek/github-rc-updater-android/releases/latest)
+[Download the AAR](https://github.com/CandyTek/github-rc-updater-android/releases/download/v1.0.1/rc-updater-1.0.1.aar) · [Install the sample APK](https://github.com/CandyTek/github-rc-updater-android/releases/latest/download/rcupdater.apk) · [Releases and checksums](https://github.com/CandyTek/github-rc-updater-android/releases/latest)
 
-当前源码采用 [Apache License 2.0](LICENSE)。如需使用该许可的 AAR，请按下方步骤从源码构建。上面的 v1.0.1 附件对应[该标签的许可](https://github.com/CandyTek/github-rc-updater-android/blob/v1.0.1/LICENSE)。
+The current source is available under the [Apache License 2.0](LICENSE). To use an AAR under this license, build it from source as described below. The v1.0.1 download above is covered by the [license at that tag](https://github.com/CandyTek/github-rc-updater-android/blob/v1.0.1/LICENSE).
 
-<img src="docs/sample.png" width="260" align="right" alt="RC 更新示例的检查按钮和三个默认关闭的开关">
+<img src="docs/sample.png" width="260" align="right" alt="RC Updater sample showing the Check for updates button and three switches, all off by default">
 
-## 运行示例
+## Run the sample
 
-用 Android Studio 打开仓库根目录，选择 `sample` 运行。命令行需要 JDK 17 或 21、Android SDK 35 和项目自带的 Gradle Wrapper。配置 `ANDROID_HOME` 或在本地 `local.properties` 中设置 `sdk.dir`。
+Open the repository root in Android Studio and run the `sample` module. To build from the command line, use JDK 17 or 21, Android SDK 35, and the included Gradle Wrapper. Set `ANDROID_HOME` or specify `sdk.dir` in your local `local.properties` file.
 
 ```sh
 git clone https://github.com/CandyTek/github-rc-updater-android.git
@@ -18,45 +20,51 @@ cd github-rc-updater-android
 ./gradlew :sample:assembleDebug :updater:testDebugUnitTest :updater:assembleRelease
 ```
 
-Windows 使用 `.\gradlew.bat`。调试包位于 `sample/build/outputs/apk/debug/sample-debug.apk`，库位于 `updater/build/outputs/aar/updater-release.aar`。
+On Windows, use `.\gradlew.bat`. The debug APK is in `sample/build/outputs/apk/debug/sample-debug.apk` and the library is in `updater/build/outputs/aar/updater-release.aar`.
 
-[示例应用](sample/src/main/java/com/rc/updater/sample/) 检查本仓库的 `rcupdater.apk`。首次启动不会联网。点“检查更新”可查看结果，点“切换版本”可查看其他可选包。当前只提供通用版，因此同版本下会提示没有其他版本。调试包和发布包签名不同，测试覆盖安装时需用同一把密钥签署的两个发布包。
+The [sample app](sample/src/main/java/com/rc/updater/sample/) checks this repository for `rcupdater.apk`. It makes no network requests on first launch. Tap **Check for updates** to see the result or **Switch edition** to see other available packages. The sample currently ships in a single universal edition, so there are no alternatives when you have the latest version installed.
+
+Debug and release builds use different signing keys. To test an in-place upgrade, use two release builds signed with the same key.
 
 <br clear="right">
 
-## 接入自己的应用
+## Integrate RC Updater into your app
 
-### 1. 引入模块
+### 1. Add the library
 
-需要同时修改宿主和更新库时，可以像 [糖果阅读](https://github.com/CandyTek/CandyReader) 一样把本仓库作为 Git 子模块。在宿主仓库根目录运行以下命令。
+To develop your app and the library together, add this repository as a Git submodule, as [Candy Reader](https://github.com/CandyTek/CandyReader) does. Run the following command from the root of your app repository.
 
 ```sh
 git submodule add -b main https://github.com/CandyTek/github-rc-updater-android.git github-rc-updater-android
 ```
 
-在根项目声明 `com.android.library` 插件，版本和应用插件一致。在 `settings.gradle` 中添加以下配置。
+Declare the `com.android.library` plugin in the root project using the same version as the application plugin. Add the following lines to `settings.gradle`.
 
 ```groovy
 include ':updater'
 project(':updater').projectDir = file('github-rc-updater-android/updater')
 ```
 
-在宿主应用的 `build.gradle` 中加入 `implementation project(':updater')`。如果只想使用发行包，也可把下载的 AAR 放到 `app/libs`，改用 `implementation files('libs/rc-updater-1.0.1.aar')`。两种方式选其一。
+Add `implementation project(':updater')` to the `dependencies` block in your app module’s `build.gradle`.
 
-### 2. 标记要安装的包
+If you prefer the prebuilt library, place the downloaded AAR in `app/libs` and use `implementation files('libs/rc-updater-1.0.1.aar')`. Choose only one integration method.
 
-在宿主的 `<application>` 内声明功能版本和架构。每个构建变体都要写入与文件名一致的值，安装前会校验这两项。
+### 2. Declare the APK edition and architecture
+
+Add the edition and architecture to the `<application>` element in your app manifest. Each build variant must declare values that match its APK filename. RC Updater verifies both values before installation.
 
 ```xml
 <meta-data android:name="com.rc.updater.edition" android:value="lite" />
 <meta-data android:name="com.rc.updater.abi" android:value="universal" />
 ```
 
-库的 [Manifest](updater/src/main/AndroidManifest.xml) 合并网络、前台下载、通知和安装权限，以及内部 Activity、Service 和接收器。宿主按需申请通知权限。即使没有通知权限，仍可通过“检查更新”回到下载任务。系统可能要求用户允许该应用安装未知来源的应用。
+The [library manifest](updater/src/main/AndroidManifest.xml) adds the permissions for network access, foreground downloads, notifications, and package installation. It also registers the internal activity, service, and broadcast receiver.
 
-### 3. 初始化并检查
+Your app can request notification permission as needed. Users can return to an active download through **Check for updates** even when notifications are disabled. Android may ask users to allow your app to install apps from unknown sources.
 
-在 `Application.onCreate()` 调用一次。将仓库、文件前缀、版本号和字符串资源换成自己的值。示例使用应用模块的 `BuildConfig.VERSION_NAME`，需开启 `buildFeatures { buildConfig true }`。
+### 3. Initialize the library and check for updates
+
+Call `Updater.init` once in `Application.onCreate()`. Supply your own repository, filename prefix, installed edition, version, and string resources. The example uses `BuildConfig.VERSION_NAME` from the application module, which requires `buildFeatures { buildConfig true }`.
 
 ```java
 Map<String, Integer> editions = new LinkedHashMap<>();
@@ -67,54 +75,58 @@ Updater.init(this, "owner/project", "myapp", "lite", BuildConfig.VERSION_NAME,
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)), editions);
 ```
 
-`editions` 包含当前版本和允许切换的版本，顺序决定列表顺序。值为字符串资源 ID，填 `0` 会显示标识本身。标识以小写英文字母开头，用小写字母、数字和下划线分段，末段不能占用架构名。六参数 `init` 兼容糖果阅读原有版本表。完整示例见 [SampleApp.java](sample/src/main/java/com/rc/updater/sample/SampleApp.java)。
+Include the installed edition and all editions users can switch to in `editions`. The map’s iteration order determines the display order. Each value is a string resource ID. Use `0` to display the edition ID itself.
 
-在 Activity 主线程调用下列方法。
+Edition IDs must start with a lowercase English letter. Use lowercase letters and digits, with underscores between segments. Architecture names are reserved and cannot be used as suffixes. The six-argument version of `init` retains Candy Reader’s original edition list. See [SampleApp.java](sample/src/main/java/com/rc/updater/sample/SampleApp.java) for a complete example.
 
-| 方法 | 时机 |
+Call these methods on the main thread from an activity.
+
+| Method | When to use it |
 |---|---|
-| `Updater.installed(this)` | 显示当前功能版本与版本号 |
-| `Updater.check(this)` | 用户点检查更新，也可回到当前下载任务 |
-| `Updater.choose(this)` | 用户主动切换功能版本，下载前再次确认 |
-| `Updater.auto(this)` | 应用启动时调用。开关关闭时直接返回 |
+| `Updater.installed(this)` | Display the installed edition and version number. |
+| `Updater.check(this)` | Check for updates on request or reopen an active download. |
+| `Updater.choose(this)` | Let users select another edition. They must confirm before the download starts. |
+| `Updater.auto(this)` | Check on launch. The method returns immediately if automatic checks are off. |
 
-[MainActivity.java](sample/src/main/java/com/rc/updater/sample/MainActivity.java) 用 `PreferenceManager.getDefaultSharedPreferences` 保存三个布尔开关，默认均为 `false`。
+[MainActivity.java](sample/src/main/java/com/rc/updater/sample/MainActivity.java) stores three boolean preferences using `PreferenceManager.getDefaultSharedPreferences`. All three default to `false`.
 
-| 键 | 开启后的行为 |
+| Key | Behavior when enabled |
 |---|---|
-| `app_update` | 启动时检查，同一渠道成功后至少间隔 24 小时。跳过的标签只影响自动提示 |
-| `app_update_preview` | 从最近 20 条发布记录中选择版本号最高的正式版或预发布版 |
-| `app_update_fallback` | API 出错或限流时尝试最新正式版附件 `updates.json` |
+| `app_update` | Checks on launch. After a successful check, automatic checks on the same channel wait at least 24 hours. Skipping a tag suppresses only automatic prompts. |
+| `app_update_preview` | Selects the highest version among stable releases and pre-releases in the 20 most recent releases. |
+| `app_update_fallback` | Tries `updates.json` from the latest stable release if the API fails or rate-limits the request. |
 
-## 发布能被识别的 APK
+## Publish APKs that RC Updater can recognize
 
-使用公开仓库。正式版标签如 `v1.0.1`，预发布版如 `v1.1.0-beta.2`。`versionName` 与标签对应，每次发布递增 `versionCode`，同一次发布的各功能版本共用包名、签名、版本名和版本码。
+Use a public repository. Tag stable releases with versions such as `v1.0.1` and pre-releases with versions such as `v1.1.0-beta.2`. Match `versionName` to the tag and increase `versionCode` for each release. All editions in one release must share the same package name, signing certificate, version name, and version code.
 
-| 功能版本 | 架构 | 文件前缀为 `myapp` 时的附件名 |
+| Edition | Architecture | Asset name with the prefix `myapp` |
 |---|---|---|
 | `lite` | `universal` | `myapp.apk` |
 | `lite` | `arm64` | `myapp_arm64.apk` |
 | `pro` | `universal` | `myapp_pro.apk` |
 | `pro` | `x86_64` | `myapp_pro_x86_64.apk` |
 
-- `lite` 和 `universal` 省略后缀。架构支持 `arm64`、`arm32`、`x86`、`x86_64`。先按设备 ABI 顺序匹配，再找同功能的通用包。
-- 正式版检查读取 `releases/latest`。草稿、命名不匹配、重复文件、无有效大小或 SHA-256 的附件都不会成为安装候选项。附件地址必须指向指定仓库和标签。
-- 用户确认下载后可暂停或续传。安装前再次校验文件摘要、包名、签名、调试标记、版本、功能版本和架构，最后由用户在系统界面确认。
-- 备用清单沿用 GitHub Release 的 `tag_name`、`prerelease` 和 `assets` 字段，可参考本仓库的 [updates.json](https://github.com/CandyTek/github-rc-updater-android/releases/latest/download/updates.json)。支持单个对象或包含正式版和预发布版的数组。只在启用备用源后使用。
+- Omit the `lite` and `universal` suffixes. Supported architecture suffixes are `arm64`, `arm32`, `x86`, and `x86_64`. RC Updater follows the device’s ABI preference order, then looks for a universal APK of the same edition.
+- Stable update checks use `releases/latest`. RC Updater ignores drafts, mismatched or duplicate filenames, and assets without a valid size or SHA-256 digest. Each download URL must point to the configured repository and release tag.
+- Users can pause and resume downloads after confirming them. Before installation, RC Updater rechecks the digest, package name, signing certificate, debug flag, version, edition, and architecture. Android asks the user for final confirmation.
+- The optional fallback index uses the GitHub Release fields `tag_name`, `prerelease`, and `assets`. See this repository’s [updates.json](https://github.com/CandyTek/github-rc-updater-android/releases/latest/download/updates.json). The index accepts a single object or an array containing stable releases and pre-releases. RC Updater reads it only when the fallback option is enabled.
 
-## 维护与发布本示例
+## Maintain and publish the sample
 
-在 Windows 上先构建，再用 [发版脚本](tools/prepare-release.ps1) 签署示例。传入本机 Build Tools 目录和示例专用密钥库。脚本可交互读取口令，也可读取进程环境变量 `RC_UPDATER_STORE_PASSWORD`。
+On Windows, build the release artifacts, then sign the sample with the [release script](tools/prepare-release.ps1). Pass the path to your local Android SDK Build Tools directory and the sample’s dedicated keystore. The script can prompt for the password or read it from the `RC_UPDATER_STORE_PASSWORD` environment variable.
 
 ```powershell
 .\gradlew.bat :updater:testDebugUnitTest :updater:lintDebug :sample:lintDebug :updater:assembleRelease :sample:assembleRelease
 .\tools\prepare-release.ps1 -Version 1.0.1 -BuildTools "$env:ANDROID_HOME\build-tools\34.0.0" -KeyStore "$HOME\.android\rc-updater-sample\sample.p12"
 ```
 
-新版本可在构建时指定 `"-PsampleVersion=1.0.2" "-PsampleVersionCode=10002"`，并相应调整 `-Version`。核对证书指纹后，把 `build/dist/v1.0.1/` 中的 AAR、`rcupdater.apk`、`updates.json` 和 `SHA256SUMS` 附到同名标签的 GitHub Release。脚本只生成本地文件。
+For a new version, pass options such as `"-PsampleVersion=1.0.2" "-PsampleVersionCode=10002"` to Gradle and update the script’s `-Version` argument accordingly.
 
-## 来源与许可
+The script only prepares local files. Verify the signing certificate fingerprint, then attach the AAR, `rcupdater.apk`, `updates.json`, and `SHA256SUMS` from the output directory (`build/dist/v1.0.1/` in this example) to the GitHub release with the matching tag.
 
-本仓库的更新库、示例应用和发布工具采用 [Apache License 2.0](LICENSE)（`Apache-2.0`）。版权及来源见 [NOTICE](NOTICE)。从当前源码构建的 AAR 和示例 APK 在 `assets/rc-updater/` 下附带这两个文件。
+## Origin and license
 
-本库源自 [CandyReader 的更新模块](https://github.com/CandyTek/CandyReader/tree/8acc73c/updater)。历史版本的许可见各自标签。开发约定和联调步骤见 [AGENTS.md](AGENTS.md)。
+The library, sample app, and release tools are available under the [Apache License 2.0](LICENSE) (`Apache-2.0`). See [NOTICE](NOTICE) for copyright and attribution. AARs and sample APKs built from the current source include both files under `assets/rc-updater/`.
+
+RC Updater began as [Candy Reader’s update module](https://github.com/CandyTek/CandyReader/tree/8acc73c/updater). For earlier releases, see the license at the corresponding tag. See [AGENTS.md](AGENTS.md) for development guidelines and instructions for working on both projects together.

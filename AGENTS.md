@@ -14,7 +14,7 @@
 - `ReleaseVersion` 解析发布标签，`Versions` 还支持较宽松的脚本版本。`ReleaseSource` 实现渠道选择和备用清单，`UpdateHttp` 处理 HTTPS、重定向及限流。不要在库中嵌入凭据或使用宿主浏览器的 Cookie。
 - `Catalog` 和 `Release` 限定候选包，匹配仓库、标签、精确文件名、大小和 SHA-256。优先按设备 ABI 顺序选择同功能版本，最后使用通用包。切换版本需要用户明确选择。
 - `UpdateActivity` 管理用户交互，`UpdateService` 只在用户确认后开始前台下载。`Transfer` 只续传同摘要文件，服务端忽略 Range 时从头写。`ApkInstaller` 在交给系统前重新校验摘要、应用 ID、签名、调试标记、功能、架构和版本。保留系统确认和 `InstallResult` 回调。
-- 更新协议有变化时，同步修改 `README.md`、示例 Manifest 和 `tools/prepare-release.ps1`，还要检查宿主自己的发布工具。
+- 更新协议有变化时，同步修改英文 `README.md`、中文 `README_zh.md`、示例 Manifest 和 `tools/prepare-release.ps1`，还要检查宿主自己的发布工具。保留两份 README 顶部的语言导航。
 
 ## 构建与测试
 
