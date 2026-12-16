@@ -13,8 +13,8 @@
     <string name="up_change">Switch edition</string>
     <string name="up_none">No other compatible edition is available.</string>
     <string name="up_missing">%1$s has no verified download for %2$s on this device.</string>
-    <string name="up_choice">%1$s · %2$s · %3$.1f MB</string>
-    <string name="up_target">%1$s %2$s · %3$.1f MB\n%4$s</string>
+    <string name="up_choice">%1$s · %2$s · %3$s</string>
+    <string name="up_target">%1$s %2$s · %3$s\n%4$s</string>
     <string name="up_warning">This changes the features installed on your device. Future updates will follow the new edition.</string>
     <string name="up_update">Download update</string>
     <string name="up_skip">Skip this release</string>

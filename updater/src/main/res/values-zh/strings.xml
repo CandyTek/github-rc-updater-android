@@ -13,8 +13,8 @@
     <string name="up_change">确认切换版本</string>
     <string name="up_none">没有其他适用于此设备的版本。</string>
     <string name="up_missing">%1$s 暂无适用于此设备且可校验的%2$s安装包。</string>
-    <string name="up_choice">%1$s · %2$s · %3$.1f MB</string>
-    <string name="up_target">%1$s %2$s · %3$.1f MB\n%4$s</string>
+    <string name="up_choice">%1$s · %2$s · %3$s</string>
+    <string name="up_target">%1$s %2$s · %3$s\n%4$s</string>
     <string name="up_warning">切换后可用功能会改变。此后将跟随新版本类型更新。</string>
     <string name="up_update">下载安装包</string>
     <string name="up_skip">跳过此版本</string>

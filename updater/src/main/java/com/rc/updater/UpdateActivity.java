@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Typeface;
 import android.os.Bundle;
+import android.text.format.Formatter;
 import android.view.Gravity;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -88,7 +89,7 @@ public final class UpdateActivity extends Activity {
             for (Release.Apk apk : release.packages) {
                 if (apk.edition.equals(Updater.edition)) continue;
                 any = true;
-                button(getString(R.string.up_choice, Updater.label(this, apk.edition), apk.arch, mb(apk)),
+                button(getString(R.string.up_choice, Updater.label(this, apk.edition), apk.arch, size(apk)),
                         () -> { selected = apk; render(); });
             }
             if (!any) text(getString(R.string.up_none));
@@ -117,10 +118,10 @@ public final class UpdateActivity extends Activity {
         button(getString(android.R.string.cancel), this::finish);
     }
 
-    private float mb(Release.Apk apk) { return apk.size / 1048576f; }
+    private String size(Release.Apk apk) { return Formatter.formatShortFileSize(this, apk.size); }
 
     private void describe(Release.Apk apk) {
-        text(getString(R.string.up_target, Updater.label(this, apk.edition), apk.tag, mb(apk), apk.name));
+        text(getString(R.string.up_target, Updater.label(this, apk.edition), apk.tag, size(apk), apk.name));
     }
 
     private void pageButton() {

@@ -2,7 +2,7 @@
 
 从 GitHub Releases 为 Android 应用检查更新、选择 APK、断点续传并交给系统安装。使用 Java 和 Android 原生控件，最低支持 Android 6.0（API 23），没有第三方运行时依赖。
 
-[下载 AAR](https://github.com/CandyTek/github-rc-updater-android/releases/download/v1.0.0/rc-updater-1.0.0.aar) · [安装示例 APK](https://github.com/CandyTek/github-rc-updater-android/releases/latest/download/rcupdater.apk) · [版本和校验文件](https://github.com/CandyTek/github-rc-updater-android/releases/latest)
+[下载 AAR](https://github.com/CandyTek/github-rc-updater-android/releases/download/v1.0.1/rc-updater-1.0.1.aar) · [安装示例 APK](https://github.com/CandyTek/github-rc-updater-android/releases/latest/download/rcupdater.apk) · [版本和校验文件](https://github.com/CandyTek/github-rc-updater-android/releases/latest)
 
 <img src="docs/sample.png" width="260" align="right" alt="RC 更新示例的检查按钮和三个默认关闭的开关">
 
@@ -39,7 +39,7 @@ include ':updater'
 project(':updater').projectDir = file('github-rc-updater-android/updater')
 ```
 
-在宿主应用的 `build.gradle` 中加入 `implementation project(':updater')`。如果只想使用发行包，也可把下载的 AAR 放到 `app/libs`，改用 `implementation files('libs/rc-updater-1.0.0.aar')`。两种方式选其一。
+在宿主应用的 `build.gradle` 中加入 `implementation project(':updater')`。如果只想使用发行包，也可把下载的 AAR 放到 `app/libs`，改用 `implementation files('libs/rc-updater-1.0.1.aar')`。两种方式选其一。
 
 ### 2. 标记要安装的包
 
@@ -86,7 +86,7 @@ Updater.init(this, "owner/project", "myapp", "lite", BuildConfig.VERSION_NAME,
 
 ## 发布能被识别的 APK
 
-使用公开仓库。正式版标签如 `v1.0.0`，预发布版如 `v1.1.0-beta.2`。`versionName` 与标签对应，每次发布递增 `versionCode`，同一次发布的各功能版本共用包名、签名、版本名和版本码。
+使用公开仓库。正式版标签如 `v1.0.1`，预发布版如 `v1.1.0-beta.2`。`versionName` 与标签对应，每次发布递增 `versionCode`，同一次发布的各功能版本共用包名、签名、版本名和版本码。
 
 | 功能版本 | 架构 | 文件前缀为 `myapp` 时的附件名 |
 |---|---|---|
@@ -106,10 +106,10 @@ Updater.init(this, "owner/project", "myapp", "lite", BuildConfig.VERSION_NAME,
 
 ```powershell
 .\gradlew.bat :updater:testDebugUnitTest :updater:lintDebug :sample:lintDebug :updater:assembleRelease :sample:assembleRelease
-.\tools\prepare-release.ps1 -Version 1.0.0 -BuildTools "$env:ANDROID_HOME\build-tools\34.0.0" -KeyStore "$HOME\.android\rc-updater-sample\sample.p12"
+.\tools\prepare-release.ps1 -Version 1.0.1 -BuildTools "$env:ANDROID_HOME\build-tools\34.0.0" -KeyStore "$HOME\.android\rc-updater-sample\sample.p12"
 ```
 
-新版本可在构建时指定 `-PsampleVersion=1.0.1 -PsampleVersionCode=10001`，并相应调整 `-Version`。核对证书指纹后，把 `build/dist/v1.0.0/` 中的 AAR、`rcupdater.apk`、`updates.json` 和 `SHA256SUMS` 附到同名标签的 GitHub Release。脚本只生成本地文件。
+新版本可在构建时指定 `"-PsampleVersion=1.0.2" "-PsampleVersionCode=10002"`，并相应调整 `-Version`。核对证书指纹后，把 `build/dist/v1.0.1/` 中的 AAR、`rcupdater.apk`、`updates.json` 和 `SHA256SUMS` 附到同名标签的 GitHub Release。脚本只生成本地文件。
 
 ## 来源与许可
 

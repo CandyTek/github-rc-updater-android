@@ -9,8 +9,8 @@ android {
         applicationId 'com.rc.updater.sample'
         minSdk 23
         targetSdk 35
-        versionName providers.gradleProperty('sampleVersion').getOrElse('1.0.0')
-        versionCode providers.gradleProperty('sampleVersionCode').getOrElse('10000').toInteger()
+        versionName providers.gradleProperty('sampleVersion').getOrElse('1.0.1')
+        versionCode providers.gradleProperty('sampleVersionCode').getOrElse('10001').toInteger()
     }
     buildFeatures { buildConfig true }
     compileOptions {
