@@ -110,6 +110,19 @@ public class NetworkTest {
         assertThrows(IOException.class, () -> UpdateHttp.open("https://user@test.invalid/file", 0));
     }
 
+    @Test public void noPublishedReleaseIsDistinctFromANetworkFailure() throws Exception {
+        ReleaseSource empty = new ReleaseSource(ReleaseTest.REPO, "candyreader", ReleaseTest.ABIS,
+                (url, pos) -> url.endsWith("?per_page=20") ? reply(200, null, "[]") : reply(404, null, ""));
+        assertThrows(ReleaseSource.Unavailable.class, () -> empty.check(false, false, 0));
+        assertThrows(ReleaseSource.Unavailable.class, () -> empty.check(true, false, 0));
+        assertThrows(ReleaseSource.Unavailable.class, () -> empty.check(false, true, 0));
+        assertEquals(0, empty.retryAt);
+
+        ReleaseSource failed = new ReleaseSource(ReleaseTest.REPO, "candyreader", ReleaseTest.ABIS,
+                (url, pos) -> reply(503, null, ""));
+        assertThrows(UpdateHttp.Status.class, () -> failed.check(false, false, 0));
+    }
+
     @Test public void automaticIndexOnlyWhenEnabledAndRespectsRetryAfter() throws Exception {
         String json = ReleaseTest.release(ReleaseTest.LITE).toString();
         List<String> calls = new ArrayList<>();

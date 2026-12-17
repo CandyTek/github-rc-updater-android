@@ -11,8 +11,6 @@ import android.preference.PreferenceManager;
 import android.widget.Toast;
 
 import java.lang.ref.WeakReference;
-import java.text.DateFormat;
-import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
@@ -140,9 +138,7 @@ public final class Updater {
                     return;
                 }
                 if (r == null || ReleaseVersion.parse(version) == null) {
-                    if (pending.manual) UpdateActivity.error(host, retry > System.currentTimeMillis()
-                            ? app.getString(R.string.up_rate, DateFormat.getTimeInstance().format(new Date(retry)))
-                            : app.getString(reason));
+                    if (pending.manual) UpdateActivity.error(host, reason, retry);
                     return;
                 }
                 int compared = r.compare(version);

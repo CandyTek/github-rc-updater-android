@@ -15,6 +15,8 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.lang.ref.WeakReference;
+import java.text.DateFormat;
+import java.util.Date;
 
 /** A dialog-sized activity keeps the download accessible across navigation and rotation. */
 public final class UpdateActivity extends Activity {
@@ -27,8 +29,9 @@ public final class UpdateActivity extends Activity {
     private TextView percent;
     private UpdateService.Job shown;
 
-    static void error(Activity a, String reason) {
-        a.startActivity(new Intent(a, UpdateActivity.class).putExtra("error", reason));
+    static void error(Activity a, int reason, long retry) {
+        a.startActivity(new Intent(a, UpdateActivity.class)
+                .putExtra("unavailable", reason == R.string.up_no_release).putExtra("retry", retry));
     }
 
     static void offer(Activity a, Release release, boolean choose) {
@@ -79,9 +82,11 @@ public final class UpdateActivity extends Activity {
     private void render() {
         box.removeAllViews();
         if (release == null) {
-            title(R.string.up_check_failed);
-            String why = getIntent().getStringExtra("error");
-            if (why != null && !why.equals(getString(R.string.up_check_failed))) text(why);
+            long retry = getIntent().getLongExtra("retry", 0);
+            boolean limited = retry > System.currentTimeMillis();
+            title(!limited && getIntent().getBooleanExtra("unavailable", false)
+                    ? R.string.up_no_release : R.string.up_check_failed);
+            if (limited) text(getString(R.string.up_rate, DateFormat.getTimeInstance().format(new Date(retry))));
         } else if (choosing && selected == null) {
             title(R.string.up_choose);
             text(Updater.installed(this));

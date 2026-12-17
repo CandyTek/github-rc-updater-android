@@ -44,7 +44,15 @@ final class ReleaseSource {
     }
 
     private Release fetch(String url, boolean preview) throws IOException {
-        Release r = Release.parse(UpdateHttp.read(http, url), repo, prefix, preview, abis, editions);
+        String json;
+        try {
+            json = UpdateHttp.read(http, url);
+        } catch (UpdateHttp.Status failure) {
+            // GitHub returns 404 on /latest until the first stable release is published.
+            if (failure.code == 404) throw new Unavailable();
+            throw failure;
+        }
+        Release r = Release.parse(json, repo, prefix, preview, abis, editions);
         if (r == null) throw new Unavailable();
         return r;
     }
