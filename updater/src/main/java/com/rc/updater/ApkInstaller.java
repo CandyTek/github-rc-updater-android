@@ -7,9 +7,11 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
+import android.content.res.Resources;
 import android.content.res.XmlResourceParser;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.TypedValue;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -19,7 +21,10 @@ import java.util.Arrays;
 
 /** Check the payload against the selected asset before handing it to Android for final approval. */
 final class ApkInstaller {
-    static final class Rejected extends IOException {}
+    static final class Rejected extends IOException {
+        Rejected() {}
+        Rejected(String message) { super(message); }
+    }
 
     @SuppressWarnings("deprecation")
     static void validate(Context c, File path, Release.Apk expected) throws Exception {
@@ -55,12 +60,27 @@ final class ApkInstaller {
         // signed APK's manifest directly, never the installed application's resources.
         ApplicationInfo archive = new ApplicationInfo(info);
         archive.sourceDir = archive.publicSourceDir = apk.getAbsolutePath();
-        try (XmlResourceParser xml = pm.getResourcesForApplication(archive).getAssets()
-                .openXmlResourceParser("AndroidManifest.xml")) {
+        Resources res = pm.getResourcesForApplication(archive);
+        // The default asset search may return an overlay's manifest. Use a resource
+        // from the APK itself to select its AssetManager cookie.
+        int cookie = 0;
+        for (int id : new int[] {archive.labelRes, archive.icon}) {
+            if (id == 0 || !archive.packageName.equals(res.getResourcePackageName(id))) continue;
+            TypedValue value = new TypedValue();
+            res.getValue(id, value, false);
+            if (value.assetCookie > 0) {
+                cookie = value.assetCookie;
+                break;
+            }
+        }
+        try (XmlResourceParser xml = res.getAssets().openXmlResourceParser(cookie, "AndroidManifest.xml")) {
             while (xml.next() != XmlResourceParser.END_DOCUMENT) {
                 if (xml.getEventType() != XmlResourceParser.START_TAG) continue;
-                if (xml.getDepth() == 1 && (!"manifest".equals(xml.getName())
-                        || !info.packageName.equals(xml.getAttributeValue(null, "package")))) throw new Rejected();
+                if (xml.getDepth() == 1) {
+                    String name = xml.getAttributeValue(null, "package");
+                    if (!"manifest".equals(xml.getName()) || !info.packageName.equals(name))
+                        throw new Rejected("Unexpected archive manifest for " + name + " (cookie " + cookie + ")");
+                }
                 if (xml.getDepth() != 2 || !"application".equals(xml.getName())) continue;
                 for (int i = 0; i < xml.getAttributeCount(); i++) {
                     if (xml.getAttributeNameResource(i) == android.R.attr.debuggable)
