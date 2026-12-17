@@ -2,7 +2,7 @@
 
 ## 边界
 
-- `:updater` 位于 `updater/`，包名 `com.rc.updater`，最低 API 23、compileSdk 35。只用 Java 和 Android 系统控件。保持零第三方运行时依赖。JUnit 和 org.json 仅用于 JVM 测试。
+- `:updater` 位于 `updater/`，包名 `com.rc.updater`，最低 API 21、compileSdk 35。只用 Java 和 Android 系统控件。保持零第三方运行时依赖。JUnit 和 org.json 仅用于 JVM 测试。
 - `:sample` 是可单独运行的使用示例，包名 `com.rc.updater.sample`。仓库路径、文件名前缀、版本标签和发布页回调由宿主提供。库不能依赖示例或糖果阅读的代码和资源。
 - 所有用户可见文案同时维护 `values/strings.xml` 和 `values-zh/strings.xml`。使用新 API 时检查最低版本。
 - 本仓库使用 Apache License 2.0（`Apache-2.0`）。保留根目录的 `LICENSE`、`NOTICE` 和原项目归属。检查 AAR 和示例 APK 的 `assets/rc-updater/` 中包含这两个文件。

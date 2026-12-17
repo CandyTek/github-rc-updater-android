@@ -2,9 +2,11 @@
 
 # RC Updater for Android
 
-从 GitHub Releases 为 Android 应用检查更新、选择 APK、断点续传并交给系统安装。使用 Java 和 Android 原生控件，最低支持 Android 6.0（API 23），没有第三方运行时依赖。
+从 GitHub Releases 为 Android 应用检查更新、选择 APK、断点续传并交给系统安装。使用 Java 和 Android 原生控件，最低支持 Android 5.0（API 21），没有第三方运行时依赖。
 
 [下载 AAR](https://github.com/CandyTek/github-rc-updater-android/releases/download/v1.0.1/rc-updater-1.0.1.aar) · [安装示例 APK](https://github.com/CandyTek/github-rc-updater-android/releases/latest/download/rcupdater.apk) · [版本和校验文件](https://github.com/CandyTek/github-rc-updater-android/releases/latest)
+
+如需兼容 Android 5.x，请使用当前源码。v1.0.1 的二进制附件仍需 API 23 或更高版本。
 
 当前源码采用 [Apache License 2.0](LICENSE)。如需使用该许可的 AAR，请按下方步骤从源码构建。上面的 v1.0.1 附件对应[该标签的许可](https://github.com/CandyTek/github-rc-updater-android/blob/v1.0.1/LICENSE)。
 

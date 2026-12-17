@@ -60,9 +60,13 @@ public final class UpdateService extends Service {
         pause(job);
     }
 
+    private static NotificationManager notifications(Context c) {
+        return (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+    }
+
     static void clear(Context c) {
         current = null;
-        c.getSystemService(NotificationManager.class).cancel(ID);
+        notifications(c).cancel(ID);
     }
 
     static void changed(Job job) {
@@ -152,10 +156,10 @@ public final class UpdateService extends Service {
     }
 
     private static Notification.Builder builder(Context c, Intent open) {
-        if (Build.VERSION.SDK_INT >= 26) c.getSystemService(NotificationManager.class).createNotificationChannel(
+        if (Build.VERSION.SDK_INT >= 26) notifications(c).createNotificationChannel(
                 new NotificationChannel(CHANNEL, c.getString(R.string.up_channel), NotificationManager.IMPORTANCE_LOW));
         PendingIntent click = PendingIntent.getActivity(c, ID, open,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 23 ? PendingIntent.FLAG_IMMUTABLE : 0));
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CHANNEL) : new Notification.Builder(c);
         return b.setSmallIcon(android.R.drawable.stat_sys_download).setContentTitle(c.getString(R.string.up_channel))
                 .setContentIntent(click).setOnlyAlertOnce(true);
@@ -167,7 +171,7 @@ public final class UpdateService extends Service {
 
     private static void post(Context c, Notification notification) {
         try {
-            c.getSystemService(NotificationManager.class).notify(ID, notification);
+            notifications(c).notify(ID, notification);
         } catch (SecurityException ignored) {
             // The in-app progress and install actions remain available without notification permission.
         }

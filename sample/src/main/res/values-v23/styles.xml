@@ -1,0 +1,6 @@
+<resources>
+    <style name="SampleTheme" parent="SampleThemeBase">
+        <item name="android:statusBarColor">@color/paper</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

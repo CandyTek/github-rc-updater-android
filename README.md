@@ -2,9 +2,11 @@
 
 # RC Updater for Android
 
-RC Updater checks GitHub Releases for updates, selects a compatible APK, supports resumable downloads, and hands installation over to Android. It uses Java and native Android views, runs on Android 6.0 (API 23) and later, and has no third-party runtime dependencies.
+RC Updater checks GitHub Releases for updates, selects a compatible APK, supports resumable downloads, and hands installation over to Android. It uses Java and native Android views, runs on Android 5.0 (API 21) and later, and has no third-party runtime dependencies.
 
 [Download the AAR](https://github.com/CandyTek/github-rc-updater-android/releases/download/v1.0.1/rc-updater-1.0.1.aar) · [Install the sample APK](https://github.com/CandyTek/github-rc-updater-android/releases/latest/download/rcupdater.apk) · [Releases and checksums](https://github.com/CandyTek/github-rc-updater-android/releases/latest)
+
+For Android 5.x, use the current source. The v1.0.1 binaries require API 23 or later.
 
 The current source is available under the [Apache License 2.0](LICENSE). To use an AAR under this license, build it from source as described below. The v1.0.1 download above is covered by the [license at that tag](https://github.com/CandyTek/github-rc-updater-android/blob/v1.0.1/LICENSE).
 
