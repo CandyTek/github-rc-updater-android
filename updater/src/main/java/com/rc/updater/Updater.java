@@ -26,6 +26,8 @@ public final class Updater {
     static final String SKIP = "app_update_skip";
     private static final String RESET = "app_update_reset";
     private static final long DAY = 86_400_000L;
+    private static final String AUTO = "app_update";
+    private static final String WEEKLY = "app_update_weekly";
     private static Application app;
     static String edition, version;
     static Browser browser;
@@ -85,8 +87,21 @@ public final class Updater {
         }
     }
 
+    public enum Frequency { DAILY, WEEKLY, NEVER }
+
+    /** Retain the original opt-in flag so existing hosts and user preferences stay compatible. */
+    public static Frequency frequency() {
+        if (!prefs().getBoolean(AUTO, false)) return Frequency.NEVER;
+        return prefs().getBoolean(WEEKLY, false) ? Frequency.WEEKLY : Frequency.DAILY;
+    }
+
+    public static void setFrequency(Frequency value) {
+        prefs().edit().putBoolean(AUTO, value != Frequency.NEVER)
+                .putBoolean(WEEKLY, value == Frequency.WEEKLY).apply();
+    }
+
     public static void auto(Activity a) {
-        if (prefs().getBoolean("app_update", false)) check(a, false, false);
+        if (frequency() != Frequency.NEVER) check(a, false, false);
     }
 
     public static void check(Activity a) { check(a, true, false); }
@@ -99,7 +114,7 @@ public final class Updater {
         String key = preview ? "app_update_at_preview" : "app_update_at";
         long age = System.currentTimeMillis() - p.getLong(key, 0);
         long reset = p.getLong(RESET, 0);
-        if (!manual && age >= 0 && age < DAY) return;
+        if (!manual && age >= 0 && age < (frequency() == Frequency.WEEKLY ? 7 * DAY : DAY)) return;
         if (UpdateService.current != null) {
             if (manual) a.startActivity(UpdateActivity.jobIntent(a, UpdateService.current));
             return;
@@ -132,7 +147,7 @@ public final class Updater {
                 checking = null;
                 Activity host = pending.host.get();
                 if (host == null || host.isFinishing() || host.isDestroyed()) return;
-                if (!pending.manual && (!host.hasWindowFocus() || !p.getBoolean("app_update", false))) return;
+                if (!pending.manual && (!host.hasWindowFocus() || frequency() == Frequency.NEVER)) return;
                 if (preview != p.getBoolean("app_update_preview", false)) {
                     if (pending.manual) check(host, true, pending.choose);
                     return;

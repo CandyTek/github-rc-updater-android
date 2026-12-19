@@ -94,9 +94,12 @@ Call these methods on the main thread from an activity.
 
 | Key | Behavior when enabled |
 |---|---|
-| `app_update` | Checks on launch. After a successful check, automatic checks on the same channel wait at least 24 hours. Skipping a tag suppresses only automatic prompts. |
+| `app_update` | Enables launch checks. Skipping a tag suppresses only automatic prompts for that tag. “Don't remind me again” disables launch checks. |
+| `app_update_weekly` | With launch checks enabled, wait seven days instead of the default 24 hours after a successful check on that channel. |
 | `app_update_preview` | Selects the highest version among stable releases and pre-releases in the 20 most recent releases. |
 | `app_update_fallback` | Tries `updates.json` from the latest stable release if the API fails or rate-limits the request. |
+
+Hosts can read `Updater.frequency()` and call `Updater.setFrequency(Updater.Frequency.WEEKLY)`. Available values are `DAILY`, `WEEKLY` and `NEVER`. Manual checks ignore the interval and skipped tag.
 
 ## Publish APKs that RC Updater can recognize
 

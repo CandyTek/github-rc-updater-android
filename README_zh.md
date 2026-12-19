@@ -86,9 +86,12 @@ Updater.init(this, "owner/project", "myapp", "lite", BuildConfig.VERSION_NAME,
 
 | 键 | 开启后的行为 |
 |---|---|
-| `app_update` | 启动时检查，同一渠道成功后至少间隔 24 小时。跳过的标签只影响自动提示 |
+| `app_update` | 启动时检查，默认关闭。跳过的标签只影响自动提示，“不再提示”会关闭启动检查 |
+| `app_update_weekly` | 启用启动检查后，同一渠道成功检查的间隔为 24 小时，设为 `true` 则为 7 天 |
 | `app_update_preview` | 从最近 20 条发布记录中选择版本号最高的正式版或预发布版 |
 | `app_update_fallback` | API 出错或限流时尝试最新正式版附件 `updates.json` |
+
+宿主可以通过 `Updater.frequency()` 读取频次，调用 `Updater.setFrequency(Updater.Frequency.WEEKLY)` 修改频次。可选值为 `DAILY`、`WEEKLY` 和 `NEVER`。手动检查不受间隔和跳过标签限制。
 
 ## 发布能被识别的 APK
 

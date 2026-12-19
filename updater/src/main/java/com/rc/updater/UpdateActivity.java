@@ -3,6 +3,7 @@ package com.rc.updater;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.format.Formatter;
@@ -13,6 +14,7 @@ import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.lang.ref.WeakReference;
 import java.text.DateFormat;
@@ -104,7 +106,9 @@ public final class UpdateActivity extends Activity {
             if (selected != null) {
                 describe(selected);
                 if (choosing) text(getString(R.string.up_warning));
-                button(getString(R.string.up_update), () -> UpdateService.start(this, release, selected));
+                Button update = button(getString(R.string.up_update), () -> UpdateService.start(this, release, selected));
+                update.setBackgroundTintList(ColorStateList.valueOf(getResources().getColor(R.color.up_action)));
+                update.setTextColor(getResources().getColor(R.color.up_on_action));
             } else {
                 text(getString(R.string.up_missing, release.tag, Updater.label(this, Updater.edition)));
                 if (!release.packages.isEmpty()) button(getString(R.string.up_choose), () -> {
@@ -113,14 +117,19 @@ public final class UpdateActivity extends Activity {
                     render();
                 });
             }
+            if (!choosing) {
+                actions(R.string.up_skip, () -> {
+                    Updater.prefs().edit().putString(Updater.SKIP, release.tag).apply();
+                    finish();
+                }, R.string.up_never, () -> {
+                    Updater.setFrequency(Updater.Frequency.NEVER);
+                    Toast.makeText(this, R.string.up_disabled, Toast.LENGTH_SHORT).show();
+                    finish();
+                });
+            }
             if (!release.notes.isEmpty()) text(release.notes).setTextIsSelectable(true);
-            if (!choosing) button(getString(R.string.up_skip), () -> {
-                Updater.prefs().edit().putString(Updater.SKIP, release.tag).apply();
-                finish();
-            });
         }
-        pageButton();
-        button(getString(android.R.string.cancel), this::finish);
+        actions(R.string.up_open_page, this::openPage, android.R.string.cancel, this::finish);
     }
 
     private String size(Release.Apk apk) { return Formatter.formatShortFileSize(this, apk.size); }
@@ -129,11 +138,9 @@ public final class UpdateActivity extends Activity {
         text(getString(R.string.up_target, Updater.label(this, apk.edition), apk.tag, size(apk), apk.name));
     }
 
-    private void pageButton() {
-        button(getString(R.string.up_open_page), () -> {
-            Updater.browser.open(this, release == null ? Updater.source.page : release.page);
-            finish();
-        });
+    private void openPage() {
+        Updater.browser.open(this, release == null ? Updater.source.page : release.page);
+        finish();
     }
 
     void showJob(UpdateService.Job job) {
@@ -181,7 +188,7 @@ public final class UpdateActivity extends Activity {
                 button(getString(job.paused ? R.string.up_resume : R.string.up_retry),
                         () -> UpdateService.start(this, release, selected));
             }
-            pageButton();
+            button(getString(R.string.up_open_page), this::openPage);
             button(getString(R.string.up_dismiss), () -> {
                 UpdateService.clear(this);
                 finish();
@@ -218,6 +225,7 @@ public final class UpdateActivity extends Activity {
 
     private void title(int id) {
         TextView heading = text(getString(id));
+        heading.setTextAppearance(this, android.R.style.TextAppearance_Material_Title);
         heading.setTypeface(Typeface.DEFAULT_BOLD);
         heading.setTextSize(20);
         if (android.os.Build.VERSION.SDK_INT >= 28) heading.setAccessibilityHeading(true);
@@ -232,11 +240,51 @@ public final class UpdateActivity extends Activity {
         return v;
     }
 
-    private void button(String label, Runnable click) {
-        Button button = new Button(this);
+    private Button makeButton(String label, Runnable click, int style) {
+        Button button = new Button(this, null, style);
         button.setAllCaps(false);
+        button.setSingleLine(false);
+        button.setMinHeight(dp(48));
         button.setText(label);
         button.setOnClickListener(v -> click.run());
+        return button;
+    }
+
+    private Button button(String label, Runnable click) {
+        Button button = makeButton(label, click, android.R.attr.buttonStyle);
         box.addView(button, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        return button;
+    }
+
+    private void actions(int left, Runnable first, int right, Runnable second) {
+        Button a = makeButton(getString(left), first, android.R.attr.borderlessButtonStyle);
+        Button b = makeButton(getString(right), second, android.R.attr.borderlessButtonStyle);
+        // Let the actual locale, font scale and dialog insets decide whether two actions fit.
+        LinearLayout row = new LinearLayout(this) {
+            @Override protected void onMeasure(int width, int height) {
+                int half = MeasureSpec.getSize(width) / 2;
+                boolean stack = desiredWidth(a) > half || desiredWidth(b) > half;
+                int direction = stack ? VERTICAL : HORIZONTAL;
+                if (getOrientation() != direction) {
+                    setOrientation(direction);
+                    for (int i = 0; i < getChildCount(); i++) {
+                        LayoutParams params = (LayoutParams) getChildAt(i).getLayoutParams();
+                        params.width = stack ? LayoutParams.MATCH_PARENT : 0;
+                        params.weight = stack ? 0 : 1;
+                    }
+                }
+                super.onMeasure(width, height);
+            }
+
+            private int desiredWidth(Button button) {
+                return (int) Math.ceil(button.getPaint().measureText(button.getText().toString()))
+                        + button.getCompoundPaddingLeft() + button.getCompoundPaddingRight();
+            }
+        };
+        for (Button action : new Button[]{a, b}) {
+            action.setTextColor(getResources().getColor(R.color.up_action));
+            row.addView(action, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        }
+        box.addView(row, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
     }
 }

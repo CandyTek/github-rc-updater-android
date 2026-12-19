@@ -27,6 +27,11 @@ public final class MainActivity extends Activity {
         if (state == null) Updater.auto(this);
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        ((Switch) findViewById(R.id.automatic)).setChecked(Updater.frequency() != Updater.Frequency.NEVER);
+    }
+
     private void bind(int id, String key) {
         SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
         Switch toggle = findViewById(id);

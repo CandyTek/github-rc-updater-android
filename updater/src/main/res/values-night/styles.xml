@@ -1,4 +1,6 @@
 <resources>
+    <color name="up_action">#98DFAF</color>
+    <color name="up_on_action">#10351E</color>
     <style name="UpdateWindow" parent="@android:style/Theme.Material.Dialog.NoActionBar">
         <item name="android:windowNoTitle">true</item>
     </style>
